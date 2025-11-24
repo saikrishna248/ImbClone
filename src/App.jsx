@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import "./App.css";
 import Navbar from "./Components/Navbar.jsx";
@@ -9,22 +9,42 @@ import Banner from "./Components/Banner.jsx";
 import Trending from "./Components/Trending.jsx";
 function App() {
 
-let [MovieWatchlist, setMovieWatchlist] = useState([]);
+  let [MovieWatchlist, setMovieWatchlist] = useState([]);
 
-let handleWatchlist = (movieObject) => {
-  let newWatchlist = [...MovieWatchlist, movieObject];
-  setMovieWatchlist(newWatchlist);
-  console.log(newWatchlist);
-}
+  let handleWatchlist = (movieObject) => {
+    let newWatchlist = [...MovieWatchlist, movieObject];
+    localStorage.setItem("Localwatchlist", JSON.stringify(newWatchlist));
+    setMovieWatchlist(newWatchlist);
+    console.log(newWatchlist);
+  }
 
 
-let handleremoveFromWatchlist = (movieObject) => {
-  let newWatchlist = MovieWatchlist.filter(
-    (movie) => movie.id !== movieObject.id
-  );
-  setMovieWatchlist(newWatchlist);
-  console.log(newWatchlist);
-}
+  let handleremoveFromWatchlist = (movieObject) => {
+    let newWatchlist = MovieWatchlist.filter(
+      (movie) => movie.id !== movieObject.id
+    );
+    setMovieWatchlist(newWatchlist);
+    localStorage.setItem("Localwatchlist", JSON.stringify(newWatchlist));
+    console.log(newWatchlist);
+  }
+
+  // useEffect(() => {
+  //   let storedWatchlist = localStorage.getItem(JSON.parse("Localwatchlist"))
+  //   if (!storedWatchlist) {
+  //     return
+  //   } else {
+  //     setMovieWatchlist(storedWatchlist)
+  //   }
+  // })
+
+  useEffect(() => {
+    let storedWatchlist = localStorage.getItem("Localwatchlist");
+    if (!storedWatchlist) {
+      return;
+    }
+    setMovieWatchlist(JSON.parse(storedWatchlist));
+  }, []);
+
 
   return (
     <>
@@ -39,8 +59,8 @@ let handleremoveFromWatchlist = (movieObject) => {
             element={
               <>
                 <Banner />
-                <Trending  handleWatchlist ={handleWatchlist} handleremoveFromWatchlist={handleremoveFromWatchlist} MovieWatchlist={MovieWatchlist} />   
-                             
+                <Trending handleWatchlist={handleWatchlist} handleremoveFromWatchlist={handleremoveFromWatchlist} MovieWatchlist={MovieWatchlist} />
+
               </>
             }
           />
@@ -48,7 +68,7 @@ let handleremoveFromWatchlist = (movieObject) => {
             path="/Watchlist"
             element={
               <>
-                <Watchlist/>
+                <Watchlist MovieWatchlist={MovieWatchlist} setMovieWatchlist={setMovieWatchlist} handleremoveFromWatchlist={handleremoveFromWatchlist}/>
               </>
             }
           />
